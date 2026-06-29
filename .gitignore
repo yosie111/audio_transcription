@@ -12,7 +12,7 @@
 *.p12
 *.token
 secrets.*
-config.local.*
+#config.local.*
 settings.local.*
 
 # =========================
@@ -99,12 +99,12 @@ ui_state.json
 *.json
 
 
-# =========================
-# Local project config
-# =========================
-config.yaml
-config.local.yaml
-*.local.yaml
+# # =========================
+# # Local project config
+# # =========================
+# config.yaml
+# config.local.yaml
+# *.local.yaml
 
 # =========================
 # Archives / compressed files

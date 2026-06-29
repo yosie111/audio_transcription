@@ -1,0 +1,56 @@
+# =============================================================
+#  Hebrew ASR Server — configuration
+#  Swap the active engine by changing the single `provider:` line.
+#  Add a new engine: drop a file in app/adapters/ + add a block under `providers:`.
+# =============================================================
+
+transcription:
+  # >>> THE ONE LINE THAT SWAPS THE MODEL <<<
+  provider: mock          # mock | faster_whisper | openai_api | groq | aws
+  fallback: null          # provider used automatically if the active one errors (e.g. aws)
+
+  providers:
+
+    # Runs with zero dependencies — use it to try the UI end to end offline.
+    mock:
+      params: {}
+
+    # Recommended production default: local, private, best on conversational Hebrew.
+    # pip install faster-whisper   (GPU strongly recommended)
+    faster_whisper:
+      params:
+        model: ivrit-ai/whisper-large-v3-ct2
+        device: auto              # cuda | cpu | auto
+        compute_type: int8        # int8 | int8_float16 | float16
+        beam_size: 5
+        vad_filter: true
+        min_silence_duration_ms: 500
+
+    # Cloud API. pip install openai ; set OPENAI_API_KEY
+    openai_api:
+      params:
+        model: whisper-1          # or gpt-4o-transcribe
+        api_key: ${OPENAI_API_KEY}
+
+    # Cheap, very fast batch. pip install groq ; set GROQ_API_KEY
+    groq:
+      params:
+        model: whisper-large-v3-turbo
+        api_key: ${GROQ_API_KEY}
+
+    # Strong generic cloud Hebrew; good as a fallback. pip install boto3
+    aws:
+      params:
+        region: ${AWS_REGION}
+        bucket: ${AWS_S3_BUCKET}  # S3 bucket used to stage uploads
+        poll_seconds: 5
+        timeout_seconds: 900
+
+# Audio preprocessing (ffmpeg). Profiles per audio type live in app/core/preprocess.py.
+preprocess:
+  target_sr: 16000     # ignored for call_center (telephony keeps its native 8 kHz)
+  channels: 1
+  loudnorm: true       # EBU R128 normalization
+
+postprocess:
+  srt: true
