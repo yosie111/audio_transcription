@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תמלול אודיו בעברית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;800&family=Heebo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ECEFEE; --surface:#FFFFFF; --ink:#14181B; --muted:#5C666E;
+    --line:#DBE1DF; --teal:#0E6A6A; --teal-deep:#0B5252; --teal-bright:#19AEA8;
+    --teal-tint:#E4F1EF; --coral:#E5623C;
+    --radius:14px; --shadow:0 1px 2px rgba(20,24,27,.04),0 10px 30px rgba(20,24,27,.07);
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Heebo',system-ui,sans-serif; font-weight:400;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .topbar{height:4px;background:linear-gradient(90deg,var(--teal-deep),var(--teal-bright))}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+
+  header.app{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .brand h1{font-family:'Frank Ruhl Libre',serif;font-weight:800;font-size:34px;line-height:1.1;margin:0;letter-spacing:-.01em}
+  .brand p{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:46ch}
+  .engine-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:7px 12px 7px 14px;box-shadow:var(--shadow);font-size:13px;color:var(--muted)}
+  .engine-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--teal-bright);box-shadow:0 0 0 3px var(--teal-tint)}
+  .engine-pill b{color:var(--ink);font-weight:600}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel{padding:18px}
+
+  /* ---- dropzone (signature element) ---- */
+  .drop{position:relative;border:1.5px dashed var(--line);border-radius:12px;background:#FAFCFB;
+    padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .18s,background .18s}
+  .drop:hover{border-color:var(--teal-bright);background:var(--teal-tint)}
+  .drop.drag{border-color:var(--teal);background:var(--teal-tint)}
+  .drop.has-file{border-style:solid;border-color:var(--teal);background:#fff}
+  .wave{display:flex;align-items:center;justify-content:center;gap:4px;height:46px;margin:0 auto 14px}
+  .wave i{display:block;width:4px;height:14px;border-radius:3px;background:var(--teal-bright);opacity:.85;
+    animation:idle 1.8s ease-in-out infinite}
+  .drop.busy .wave i{animation:busy .9s ease-in-out infinite;background:var(--teal)}
+  @keyframes idle{0%,100%{height:12px}50%{height:30px}}
+  @keyframes busy{0%,100%{height:8px}50%{height:42px}}
+  .drop-title{font-weight:600;font-size:17px}
+  .drop-sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .file-row{display:none;align-items:center;justify-content:center;gap:10px;margin-top:6px;font-size:14px}
+  .file-row.show{display:flex}
+  .file-row .name{font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-row .size{color:var(--muted);font-family:var(--mono);font-size:12.5px}
+  .file-row .clear{color:var(--coral);background:none;border:none;cursor:pointer;font-size:13px;font-family:inherit}
+
+  /* ---- controls ---- */
+  .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
+  select,input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+    background:#fff;color:var(--ink);font-family:inherit;font-size:14px}
+  select:focus,input:focus{outline:none;border-color:var(--teal-bright);box-shadow:0 0 0 3px var(--teal-tint)}
+  .advanced{margin-top:12px}
+  .advanced summary{cursor:pointer;color:var(--teal);font-size:13.5px;font-weight:500;user-select:none}
+  .advanced .field{margin-top:10px}
+
+  .actions-bar{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:10px;padding:11px 22px;border:1px solid transparent;cursor:pointer;transition:background .15s,opacity .15s}
+  .btn-primary{background:var(--teal);color:#fff}
+  .btn-primary:hover{background:var(--teal-deep)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--teal-bright);color:var(--teal-deep)}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-left:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .status{font-size:14px;color:var(--muted)}
+  .status.error{color:var(--coral)}
+
+  /* ---- results ---- */
+  .results{margin-top:22px;display:none}
+  .results.show{display:block}
+  .results .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .results .head h2{font-family:'Frank Ruhl Libre',serif;font-weight:700;font-size:21px;margin:0}
+  .meta{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;background:var(--teal-tint);color:var(--teal-deep);border-radius:999px;padding:3px 10px;font-weight:500}
+  .chip .mono{font-family:var(--mono)}
+  .res-actions{display:flex;gap:8px;padding:14px 18px 0}
+  .fulltext{padding:14px 18px 18px;font-size:16px;line-height:1.8;white-space:pre-wrap}
+  .seg-wrap{border-top:1px solid var(--line);padding:6px 8px 10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead th{text-align:right;color:var(--muted);font-weight:500;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  tbody td{padding:9px 10px;border-bottom:1px solid #EEF2F1;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  .t-time{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .conf{display:inline-flex;align-items:center;gap:6px}
+  .conf .bar{width:42px;height:5px;border-radius:3px;background:#E6EBEA;overflow:hidden}
+  .conf .bar span{display:block;height:100%;background:var(--teal-bright)}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;
+    padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
+  footer code{font-family:var(--mono);background:#fff;border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+
+  @media(max-width:620px){.controls{grid-template-columns:1fr}.brand h1{font-size:28px}}
+  @media(prefers-reduced-motion:reduce){.wave i,.drop.busy .wave i,.spinner{animation:none}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+
+  <header class="app">
+    <div class="brand">
+      <h1>תמלול אודיו בעברית</h1>
+      <p>העלו קובץ אודיו וקבלו תמלול. המנוע ניתן להחלפה דרך קובץ התצורה ללא שינוי קוד.</p>
+    </div>
+    <div class="engine-pill"><span class="dot"></span><span>מנוע פעיל:&nbsp;<b id="activeEngine">…</b></span></div>
+  </header>
+
+  <div class="card panel">
+    <div class="drop" id="drop">
+      <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.opus,.amr,.flac" hidden>
+      <div class="wave" aria-hidden="true">
+        <i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i>
+        <i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.5s"></i>
+        <i style="animation-delay:.6s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.4s"></i>
+        <i style="animation-delay:.3s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.1s"></i>
+        <i style="animation-delay:0s"></i>
+      </div>
+      <div class="drop-title">גררו קובץ אודיו לכאן או לחצו לבחירה</div>
+      <div class="drop-sub">‎mp3 · wav · m4a · ogg · opus · amr · flac — או אודיו מתוך וידאו</div>
+      <div class="file-row" id="fileRow">
+        <span class="name" id="fileName"></span>
+        <span class="size" id="fileSize"></span>
+        <button class="clear" id="clearFile" type="button">הסר</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label for="lang">שפה</label>
+        <select id="lang">
+          <option value="he" selected>עברית</option>
+          <option value="en">אנגלית</option>
+          <option value="ar">ערבית</option>
+          <option value="ru">רוסית</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="audioType">סוג האודיו</label>
+        <select id="audioType">
+          <option value="file" selected>קובץ מצורף</option>
+          <option value="voicemail">תא קולי / הודעה קולית</option>
+          <option value="call_center">שיחת מוקד (טלפוניה)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="engine">מנוע תמלול</label>
+        <select id="engine"><option>טוען…</option></select>
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>אפשרויות מתקדמות</summary>
+      <div class="field">
+        <label for="hints">מילון מונחים (מילים מופרדות בפסיקים — מטות את הזיהוי)</label>
+        <input type="text" id="hints" placeholder="שקל, חשבונית, כרטיס אשראי, שם מוצר">
+      </div>
+    </details>
+
+    <div class="actions-bar">
+      <button class="btn btn-primary" id="goBtn" disabled>תמלל</button>
+      <span class="status" id="status"></span>
+    </div>
+  </div>
+
+  <div class="card results" id="results">
+    <div class="head">
+      <h2>תמלול</h2>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="res-actions">
+      <button class="btn btn-ghost" id="copyBtn">העתק טקסט</button>
+      <button class="btn btn-ghost" id="srtBtn">הורד SRT</button>
+      <button class="btn btn-ghost" id="txtBtn">הורד TXT</button>
+    </div>
+    <div class="fulltext" id="fullText"></div>
+    <div class="seg-wrap">
+      <table>
+        <thead><tr><th style="width:120px">זמן</th><th style="width:70px">דובר</th><th style="width:90px">ביטחון</th><th>טקסט</th></tr></thead>
+        <tbody id="segBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>החלפת מנוע = שינוי שורה אחת ב־<code>config.yaml</code> · הוספת מנוע = קובץ אחד ב־<code>app/adapters/</code></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LABELS = {
+  mock:'הדגמה (Mock)', faster_whisper:'ivrit.ai · faster-whisper (מקומי)',
+  openai_api:'OpenAI Whisper API', groq:'Groq · Whisper Turbo', aws:'AWS Transcribe',
+  azure:'Azure Speech', google:'Google STT', elevenlabs:'ElevenLabs Scribe', deepgram:'Deepgram Nova'
+};
+const $ = s => document.querySelector(s);
+let lastResult = null;
+
+const drop=$('#drop'), fileInput=$('#fileInput'), fileRow=$('#fileRow'),
+      fileName=$('#fileName'), fileSize=$('#fileSize'), goBtn=$('#goBtn'),
+      statusEl=$('#status'), results=$('#results');
+
+function fmtSize(b){ if(b<1024)return b+' B'; if(b<1048576)return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+function fmtTime(s){ if(s==null)return '—'; const m=Math.floor(s/60), sec=Math.floor(s%60); return `${m}:${String(sec).padStart(2,'0')}`; }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
+
+// ---- engine list ----
+fetch('/api/providers').then(r=>r.json()).then(d=>{
+  $('#activeEngine').textContent = LABELS[d.active]||d.active;
+  const sel=$('#engine'); sel.innerHTML='';
+  (d.configured.length?d.configured:[d.active]).forEach(p=>{
+    const o=document.createElement('option'); o.value=p; o.textContent=LABELS[p]||p;
+    if(p===d.active)o.selected=true; sel.appendChild(o);
+  });
+}).catch(()=>{ $('#activeEngine').textContent='לא זמין'; });
+
+// ---- file selection ----
+function setFile(f){
+  if(!f){ fileInput.value=''; fileRow.classList.remove('show'); drop.classList.remove('has-file'); goBtn.disabled=true; return; }
+  fileName.textContent=f.name; fileSize.textContent=fmtSize(f.size);
+  fileRow.classList.add('show'); drop.classList.add('has-file'); goBtn.disabled=false;
+}
+drop.addEventListener('click', e=>{ if(e.target.id!=='clearFile') fileInput.click(); });
+fileInput.addEventListener('change', ()=> setFile(fileInput.files[0]||null));
+$('#clearFile').addEventListener('click', e=>{ e.stopPropagation(); setFile(null); });
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop', e=>{ const f=e.dataTransfer.files[0]; if(f){ fileInput.files=e.dataTransfer.files; setFile(f);} });
+
+// ---- transcribe ----
+goBtn.addEventListener('click', async ()=>{
+  const f=fileInput.files[0]; if(!f) return;
+  goBtn.disabled=true; goBtn.innerHTML='מתמלל<span class="spinner"></span>';
+  drop.classList.add('busy'); statusEl.className='status'; statusEl.textContent='מעבד אודיו ומתמלל…';
+  results.classList.remove('show');
+
+  const fd=new FormData();
+  fd.append('file', f);
+  fd.append('language', $('#lang').value);
+  fd.append('audio_type', $('#audioType').value);
+  fd.append('provider', $('#engine').value);
+  if($('#hints').value.trim()) fd.append('hints', $('#hints').value.trim());
+
+  try{
+    const res=await fetch('/api/transcribe',{method:'POST',body:fd});
+    if(!res.ok){ const e=await res.json().catch(()=>({detail:res.statusText})); throw new Error(e.detail||'התמלול נכשל'); }
+    lastResult=await res.json();
+    render(lastResult); statusEl.textContent='';
+  }catch(err){
+    statusEl.className='status error'; statusEl.textContent='התמלול נכשל: '+err.message;
+  }finally{
+    goBtn.disabled=false; goBtn.textContent='תמלל'; drop.classList.remove('busy');
+  }
+});
+
+function render(d){
+  const meta=$('#meta'); meta.innerHTML='';
+  const chips=[`מנוע: ${LABELS[d.provider]||d.provider}`, `אורך: ${fmtTime(d.duration)}`];
+  if(d.source){
+    if(d.source.sample_rate) chips.push(`${(d.source.sample_rate/1000).toFixed(d.source.sample_rate%1000?1:0)} kHz`);
+    if(d.source.codec) chips.push(d.source.codec);
+  }
+  chips.forEach(c=>{ const s=document.createElement('span'); s.className='chip'; s.textContent=c; meta.appendChild(s); });
+
+  $('#fullText').textContent = d.full_text || '(אין טקסט)';
+
+  const tb=$('#segBody'); tb.innerHTML='';
+  (d.segments||[]).forEach(seg=>{
+    const tr=document.createElement('tr');
+    const conf = seg.confidence!=null ? Math.round(seg.confidence*100) : null;
+    tr.innerHTML =
+      `<td class="t-time">${fmtTime(seg.start)} – ${fmtTime(seg.end)}</td>`+
+      `<td>${seg.speaker||'—'}</td>`+
+      `<td>${conf!=null?`<span class="conf"><span class="bar"><span style="width:${conf}%"></span></span>${conf}%</span>`:'—'}</td>`+
+      `<td>${(seg.text||'').replace(/</g,'&lt;')}</td>`;
+    tb.appendChild(tr);
+  });
+  results.classList.add('show');
+  results.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ---- export ----
+function download(name, content, type){
+  const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+}
+$('#copyBtn').addEventListener('click', ()=>{ if(!lastResult)return; navigator.clipboard.writeText(lastResult.full_text||'').then(()=>toast('הטקסט הועתק')); });
+$('#srtBtn').addEventListener('click', ()=>{ if(!lastResult)return; download('transcript.srt', lastResult.srt||'', 'text/plain;charset=utf-8'); });
+$('#txtBtn').addEventListener('click', ()=>{ if(!lastResult)return; download('transcript.txt', (lastResult.full_text||'')+'\n', 'text/plain;charset=utf-8'); });
+</script>
+</body>
+</html>

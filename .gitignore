@@ -1,0 +1,116 @@
+﻿# =========================
+# Secrets / local config
+# =========================
+.env
+.env.*
+!.env.example
+
+*.key
+*.pem
+*.crt
+*.pfx
+*.p12
+*.token
+secrets.*
+config.local.*
+settings.local.*
+
+# =========================
+# Python virtual environment
+# =========================
+.venv/
+venv/
+env/
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# =========================
+# Build / package files
+# =========================
+build/
+dist/
+*.egg-info/
+
+# =========================
+# Logs / temporary files
+# =========================
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.backup
+
+# =========================
+# OS / editor files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+
+.idea/
+
+# =========================
+# Audio transcription project data
+# Usually these are local/generated/heavy
+# =========================
+audio/
+recordings/
+voicemail-sync/
+input/
+output/
+outputs/
+transcripts/
+processed/
+
+data/raw/
+data/processed/
+
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+
+# =========================
+# Local app state / databases
+# =========================
+ui_state.json
+*.sqlite
+*.sqlite3
+*.db
+
+# =========================
+# Other generated files
+# =========================
+*.jsonl
+*.json
+
+
+# =========================
+# Local project config
+# =========================
+config.yaml
+config.local.yaml
+*.local.yaml
+
+# =========================
+# Archives / compressed files
+# =========================
+*.rar
+*.zip
+*.7z
+*.tar
+*.gz
